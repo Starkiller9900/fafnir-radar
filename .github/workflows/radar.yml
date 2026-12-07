@@ -1,0 +1,63 @@
+name: radar
+# FÁFNIR RADAR. See README.md.
+# Started once an hour by a cron-job.org job (workflow_dispatch). The schedule below is only a backstop;
+# radar.py itself does real work at most once per clock hour (hour gate in radar_state.json).
+# Off switch without a commit: repo variable FAFNIR_RADAR = "off". That stops normal runs only;
+# dry runs and test pushes started by hand still work.
+
+on:
+  schedule:
+    - cron: "41 * * * *"   # backstop at :41; GitHub often starts these late
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "normal, dry-run (print only, writes and sends nothing), test-push (one labeled test push)"
+        type: choice
+        options: [normal, dry-run, test-push]
+        default: normal
+  pull_request:              # every pull request gets a dry run
+
+permissions:
+  contents: write   # only used to commit the log and state files back to this repo
+
+concurrency:
+  group: fafnir-radar
+  cancel-in-progress: false   # never run two at once
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      MODE: ${{ github.event_name == 'pull_request' && 'dry-run' || inputs.mode || 'normal' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run radar
+        if: ${{ vars.FAFNIR_RADAR != 'off' || env.MODE != 'normal' }}
+        env:
+          FAFNIR_NTFY_TOPIC: ${{ secrets.FAFNIR_NTFY_TOPIC }}
+        run: |
+          case "$MODE" in
+            dry-run)   python3 -I radar.py --dry-run ;;
+            test-push) python3 -I radar.py --test-push ;;
+            *)         python3 -I radar.py ;;
+          esac
+
+      - name: Radar is switched off
+        if: ${{ vars.FAFNIR_RADAR == 'off' && env.MODE == 'normal' }}
+        run: echo "FAFNIR_RADAR is off; nothing to do."
+
+      - name: Save log and state files if they changed
+        if: ${{ vars.FAFNIR_RADAR != 'off' && env.MODE == 'normal' }}
+        run: |
+          for f in radar.jsonl radar_state.json heartbeat.json archive; do if [ -e "$f" ]; then git add "$f"; fi; done
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "radar: update log and state files"
+          git pull --rebase --quiet
+          git push

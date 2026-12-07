@@ -1,23 +1,21 @@
 {
- "last_radar_run": "2026-12-07T00:07:11-05:00",
+ "last_radar_run": "2026-12-07T01:07:09-05:00",
  "sources_ok": [
-  "Hacker News: 3",
+  "Hacker News: 4",
   "TechCrunch: 1",
   "The Verge: 1",
   "Ars Technica: 0",
   "Engadget: 0",
-  "Google News \"shutting down\" app: 13",
-  "Google News \"shutting down\" startup: 5",
-  "Federal Register: 2",
-  "Deathwatch: 0 new entries"
+  "Google News \"shutting down\" app: 15",
+  "Google News \"shutting down\" startup: 6",
+  "Google News \"opens to developers\": 0",
+  "Google News \"price increase\" software: 0",
+  "Google News \"compliance deadline\" 2027: 0",
+  "Google News (\"winding down\" OR \"sunsetting\" OR \"will stop processing\" OR \"closing down\" OR \"discontinuing\") (app OR software OR startup OR platform OR service): 5",
+  "Federal Register: 2"
  ],
- "sources_failed": {
-  "Google News \"opens to developers\"": "HTTP 429 from news.google.com (blocked); skipping this host for this run",
-  "Google News \"price increase\" software": "skipped: news.google.com said HTTP 429 earlier this run",
-  "Google News \"compliance deadline\" 2027": "skipped: news.google.com said HTTP 429 earlier this run",
-  "Google News (\"winding down\" OR \"sunsetting\" OR \"will stop processing\" OR \"closing down\" OR \"discontinuing\") (app OR software OR startup OR platform OR service)": "skipped: news.google.com said HTTP 429 earlier this run"
- },
- "new_items": 0,
+ "sources_failed": {},
+ "new_items": 3,
  "tier1_pushed": 0,
  "pushes_today": 0,
  "rows_archived": 0,

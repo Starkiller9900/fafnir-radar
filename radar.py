@@ -3,8 +3,8 @@
 money-making ideas). Its own repo (Starkiller9900/fafnir-radar), workflow, files and ntfy topic.
 
 Change events: a product or service shutting down and stranding paying users, a big price
-hike, a new platform or app store opening to outside developers, a new rule with a
-compliance deadline.
+hike, a new platform or app store opening to outside developers, new ground for developers
+(an API, SDK, public beta or developer program: OPENING), a new rule with a compliance deadline.
 
 Read-only. No logins, no accounts. Python standard library only. Honest User-Agent
 "fafnir-radar". A source that fails or says no (403/429) is logged and skipped, never worked around.
@@ -51,9 +51,16 @@ HN_URL = "https://hn.algolia.com/api/v1/search_by_date"
 HN_TERMS = ["shutting down", "shut down", "sunset", "end of life", "discontinued", "winding down",
             "no longer support", "price increase", "new pricing", "acquired by",
             "now open to developers", "developer platform", "app store", "marketplace",
-            "connectors", "deprecat", "sunsetting", "will stop processing", "closing down", "discontinuing"]
+            "connectors", "deprecat", "sunsetting", "will stop processing", "closing down", "discontinuing",
+            # NEW-GROUND (type OPENING), added 2026-12-11
+            "opens to developers", "launches API", "public beta", "developer preview", "SDK", "plugin store",
+            "marketplace launch", "developer program"]
 HN_LOOKBACK_H = 24          # re-read HN stories up to 24 h old, so a story that reaches 100 points later still counts
 HN_POINTS = 100
+# A Hacker News post counts toward the "same event in 2+ sources" rule only once it has this many
+# points (2026-12-11). Below that it can still be logged and appear in the digest. Points are
+# refreshed every hour while the post is re-read, so a post that reaches 10 later still counts then.
+HN_CORROBORATE_POINTS = 10
 # The same event submitted to HN twice (different posts) within 24 h is tier 1 (Bradley, 2026-12-06).
 # In the Nov 15 - Dec 6 backtest it caught Lemon Squeezy on day one.
 HN_REPOST_RULE = True
@@ -82,7 +89,7 @@ DIGEST_TOP = 5
 # Digest ranking: these come before Federal Register / Deathwatch, which come before Google News.
 PREFERRED_SOURCES = {"Hacker News", "TechCrunch", "The Verge", "Ars Technica", "Engadget"}
 # A Google News item needs one of these words in its headline to be in the digest (Bradley, 2026-12-06).
-TECH_WORDS = re.compile(r"\b(?:apps?|software|platforms?|apis?|saas|start-?ups?|developers?|ai|cloud"
+TECH_WORDS = re.compile(r"\b(?:apps?|software|platforms?|apis?|sdks?|saas|start-?ups?|developers?|ai|cloud"
                         r"|subscription services?|plug-?ins?|extensions?)\b", re.I)
 # Weather, shops and restaurants are never wanted: dropped from Google News when fetched and from the
 # digest for every source. 'App Store', 'Play Store', 'Kindle Store', 'data store' etc. are not shops.
@@ -126,22 +133,31 @@ TYPES = [
     ("PRICE-HIKE", re.compile(
         r"price (?:increase|hike|rise)s?|new pricing|rais(?:es|ing|ed) (?:its |their )?prices|pricing change", re.I)),
     ("PLATFORM-OPENING", re.compile(
-        # an OPENING, not every mention of an app store or marketplace (those fall to OTHER)
+        # an OPENING, not every mention of an app store or marketplace (a bare "app store" falls to OPENING,
+        # a bare "marketplace" to OTHER)
         r"open(?:s|ing|ed)? (?:up )?(?:its |their )?(?:[\w-]+ ){0,3}to (?:third[- ]party |outside |all |external )?developers"
         r"|now open to developers|opens? (?:up )?(?:its |their )?(?:app ?store|marketplace|api|platform)"
         r"|(?:launch(?:es|ed)?|introduc(?:es|ed)|unveil(?:s|ed)|debut(?:s|ed)|rolls? out|opens?) (?:a |an |its |the |new )*"
         r"(?:[\w-]+ ){0,2}(?:developer platform|app ?store|marketplace|connectors?|developer program|plugin store|extension store)"
         r"|developer platform|third[- ]party app stores?|accepting (?:app )?submissions", re.I)),
     ("RULE-DEADLINE", re.compile(r"compliance (?:deadline|date)|must comply", re.I)),
+    # NEW-GROUND (2026-12-11): something new that outside developers can build on. After the types above,
+    # so "opens its app store to developers" stays PLATFORM-OPENING and "shuts down its SDK" stays SHUTDOWN.
+    ("OPENING", re.compile(
+        r"now open to developers|opens to developers|launch(?:es|ed|ing)? (?:an? |its |their |the |new |public )*apis?\b"
+        r"|public beta|developer preview|\bSDKs?\b|app ?store|plugin store|marketplace launch|developer program", re.I)),
     ("OTHER", re.compile(r"acquired by|acquires|acquisition", re.I)),
 ]
-TYPE_BASE = {"SHUTDOWN": 50, "PLATFORM-OPENING": 40, "RULE-DEADLINE": 40, "PRICE-HIKE": 30, "OTHER": 10}
+TYPE_BASE = {"SHUTDOWN": 50, "PLATFORM-OPENING": 40, "OPENING": 40, "RULE-DEADLINE": 40, "PRICE-HIKE": 30, "OTHER": 10}
 # The keyword list from the brief; an item must match one of these (title + summary) to be logged.
 KEYWORDS = re.compile(
     r"shutting down|shut down|shuts down|sunset|end of life|discontinued|winding down|no longer support"
     r"|price increase|new pricing|acquired by|now open to developers|opens to developers|developer platform"
     r"|app store|marketplace|connectors|deprecat|compliance deadline"
-    r"|sunsetting|will stop processing|closing down|discontinuing", re.I)
+    r"|sunsetting|will stop processing|closing down|discontinuing"
+    # NEW-GROUND (type OPENING), added 2026-12-11
+    r"|launch(?:es|ed|ing)? (?:an? |its |their |the |new |public )*apis?\b|public beta|developer preview|\bsdks?\b"
+    r"|plugin store|marketplace launch|developer program", re.I)
 
 MONTHS = (r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?"
           r"|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)")
@@ -353,7 +369,8 @@ def subject_of(title, typ):
         actor = t[:m.start()].split(",")[0]
         for _ in range(3):
             actor = re.sub(r"\b(?:is|are|will|be|to|has|have|now|officially|quietly|finally|set|sets|plans|plan"
-                           r"|announces|said|says|it|its|after|and|could|may|might|soon|opens|open)\s*$", "", actor.strip(),
+                           r"|announces|said|says|it|its|after|and|could|may|might|soon|opens|open"
+                           r"|in|into|enters|releases|released|ships|debuts|unveils|new|public|first)\s*$", "", actor.strip(),
                            flags=re.I).strip(" :-–—'\"")
         obj = re.match(r"((?:[A-Z0-9][\w.&'+-]*\s?){1,4})", t[m.end():].strip())
         obj = obj.group(1).strip() if obj else ""
@@ -570,9 +587,43 @@ def score_of(item, typ, others):
     return s
 
 
-def decide(new_items, upgrades, st, now, sink):
+def counts_as_source(family, points):
+    """A Hacker News post is a second source only with HN_CORROBORATE_POINTS points; others always count."""
+    return family != "Hacker News" or (points or 0) >= HN_CORROBORATE_POINTS
+
+
+def same_event_elsewhere(it, typ, st):
+    """Rows in st['recent'] from another source family, same type, within CORROBORATE_H, same event."""
+    t = it["ts"].timestamp()
+    return [r for r in st["recent"]
+            if r["family"] != it["family"] and r["type"] == typ and abs(r["t"] - t) <= CORROBORATE_H * 3600
+            and same_event(r["toks"], it["toks"])]
+
+
+def hn_refresh(items, st):
+    """Hacker News stories are re-read every hour for HN_LOOKBACK_H: keep their points in st['recent']
+    current, and return the ones that have just reached HN_CORROBORATE_POINTS (they may now be the
+    second source for an event). An entry saved before points were kept only gets its points filled in."""
+    by_id = {r["hn_id"]: r for r in st["recent"] if r.get("hn_id")}
+    crossed = []
+    for it in items:
+        r = by_id.get(it.get("hn_id"))
+        if r is None:
+            continue
+        pts = it.get("points", 0) or 0
+        if "pts" not in r:
+            r["pts"] = pts
+        elif pts > r["pts"]:
+            if r["pts"] < HN_CORROBORATE_POINTS <= pts:
+                crossed.append(it)
+            r["pts"] = pts
+    return crossed
+
+
+def decide(new_items, upgrades, st, now, sink, rechecks=()):
     """Score, tier and (via sink.push) push. new_items are not yet seen; upgrades are HN stories
-    logged earlier as tier 2 that have now reached HN_POINTS. Returns the rows logged."""
+    logged earlier as tier 2 that have now reached HN_POINTS; rechecks are HN stories logged earlier
+    that have now reached HN_CORROBORATE_POINTS (from hn_refresh). Returns the rows logged."""
     rows, candidates = [], []
     for it in sorted(new_items, key=lambda i: i["ts"]):
         typ = it.get("type_hint") or classify(it["title"], it.get("summary", ""))
@@ -584,16 +635,22 @@ def decide(new_items, upgrades, st, now, sink):
             reasons.append(f"{it['points']} points on Hacker News")
         if it["family"] == "Federal Register" and it.get("compliance"):
             reasons.append("rule with a compliance date")
-        others = []
+        others, weak = [], []
         if typ != "OTHER" and it["toks"]:
-            for r in st["recent"]:
-                if (r["family"] != it["family"] and r["type"] == typ and abs(r["t"] - it["ts"].timestamp()) <= CORROBORATE_H * 3600
-                        and same_event(r["toks"], it["toks"]) and r["family"] not in others):
+            me_counts = counts_as_source(it["family"], it.get("points"))
+            for r in same_event_elsewhere(it, typ, st):
+                if it["family"] == "Google News" and r.get("url") and not it.get("direct_url"):
+                    it["direct_url"] = r["url"]   # a plain link beats a long Google News redirect
+                if not (me_counts and counts_as_source(r["family"], r.get("pts"))):
+                    if r["family"] not in weak:   # an HN post under HN_CORROBORATE_POINTS: not a second source
+                        weak.append(r["family"])
+                elif r["family"] not in others:
                     others.append(r["family"])
-                    if it["family"] == "Google News" and r["family"] != "Google News" and r.get("url") and not it.get("direct_url"):
-                        it["direct_url"] = r["url"]   # a plain link beats a long Google News redirect
         if others:
             reasons.append("also in " + ", ".join(others))
+        elif weak:
+            it["note"] = (f"also in {', '.join(weak)}, not counted: Hacker News post under "
+                          f"{HN_CORROBORATE_POINTS} points")
         if HN_REPOST_RULE and it["family"] == "Hacker News" and typ != "OTHER" and it["toks"]:
             if any(r["family"] == "Hacker News" and r.get("hn_id") != it["hn_id"] and r["type"] == typ
                    and abs(r["t"] - it["ts"].timestamp()) <= CORROBORATE_H * 3600 and same_event(r["toks"], it["toks"])
@@ -604,7 +661,7 @@ def decide(new_items, upgrades, st, now, sink):
         it["reasons"] = reasons
         st["recent"].append({"t": it["ts"].timestamp(), "family": it["family"], "type": typ,
                              "toks": list(it["toks"]), "title": it["title"], "url": it["url"],
-                             **({"hn_id": it["hn_id"]} if it.get("hn_id") else {})})
+                             **({"hn_id": it["hn_id"], "pts": it.get("points", 0) or 0} if it.get("hn_id") else {})})
         if it["family"] == "Hacker News" and typ in ("SHUTDOWN", "PLATFORM-OPENING") and not reasons:
             st["hn_watch"][it["hn_id"]] = it["ts"].timestamp()
         (candidates if reasons else rows).append(it)
@@ -617,6 +674,24 @@ def decide(new_items, upgrades, st, now, sink):
         it["reasons"] = [f"reached {it['points']} points on Hacker News"]
         it["upgrade"] = True
         st["hn_watch"].pop(it["hn_id"], None)
+        candidates.append(it)
+    upgraded = {it["hn_id"] for it in upgrades}
+    for it in rechecks:
+        rec = next((r for r in st["recent"] if r.get("hn_id") == it["hn_id"]), None)
+        if it["hn_id"] in upgraded or rec is None or rec["type"] == "OTHER":
+            continue
+        it["type"], it["toks"] = rec["type"], tokens(it["title"])
+        others = []
+        for r in same_event_elsewhere(it, it["type"], st):
+            if counts_as_source(r["family"], r.get("pts")) and r["family"] not in others:
+                others.append(r["family"])
+        if not others:
+            continue        # nothing else has the story yet; a later source will find this post
+        it.setdefault("key_date", key_date(it["title"] + " . " + it.get("summary", "")))
+        it["also_in"] = others
+        it["score"] = score_of(it, it["type"], others)
+        it["reasons"] = [f"also in {', '.join(others)} (the Hacker News post reached {it['points']} points)"]
+        it["upgrade"] = True
         candidates.append(it)
 
     for it in sorted(candidates, key=lambda i: -i["score"]):
@@ -754,7 +829,7 @@ def digest_link(row, rows):
 def digest_pick(rows, since_ts, now_ts):
     """Top DIGEST_TOP tier 2 rows logged in (since, now]. Drops weather, shop and restaurant stories,
     and Google News items with no tech or software word. Order: change events (SHUTDOWN, PRICE-HIKE,
-    PLATFORM-OPENING, RULE-DEADLINE) before OTHER; within each, Hacker News and the tech feeds, then
+    PLATFORM-OPENING, OPENING, RULE-DEADLINE) before OTHER; within each, Hacker News and the tech feeds, then
     Federal Register / Deathwatch, then Google News; then by score. Skips rows whose event already
     reached the phone and repeats of the same event. Returns (picked, number of tier 2 rows that
     passed the filters)."""
@@ -968,7 +1043,7 @@ def collect_live(fetcher, st, now, do_deathwatch):
                     text, url = deathwatch_render(lines[k])
                     items.append({"source": "Archive Team Deathwatch", "family": "Archive Team Deathwatch",
                                   "title": clip(text, 200), "summary": "", "url": url, "ts": now,
-                                  "type_hint": classify(text) if classify(text) != "OTHER" else "SHUTDOWN"})
+                                  "type_hint": classify(text) if classify(text) not in ("OTHER", "OPENING") else "SHUTDOWN"})
                 ok.append(f"Deathwatch: {len(new)} new entries")
         except Exception as e:
             failed["Deathwatch"] = str(e)[:200]
@@ -1024,6 +1099,7 @@ def run_live(dry_run=False):
     do_dw = dry_run or st["last_deathwatch_day"] != today
     prune_state(st, now)
     items, ok, failed, dw_keys = collect_live(fetcher, st, now, do_dw)
+    rechecks = hn_refresh(items, st)
     new, upgrades = split_new(items, st, now)
     if dry_run:
         sink = PrintSink()
@@ -1032,7 +1108,7 @@ def run_live(dry_run=False):
     else:
         print("FAFNIR_NTFY_TOPIC is not set: tier 1 items are logged but not pushed", file=sys.stderr)
         sink = NoTopicSink()
-    rows = decide(new, upgrades, st, now, sink)
+    rows = decide(new, upgrades, st, now, sink, rechecks)
     out = [log_row(it, now) for it in rows]
     tier1 = sum(1 for r in out if r["tier"] == 1)
     print(f"fafnir radar {ampm(now, True)}: {len(items)} matching items fetched, {len(out)} new, {tier1} tier 1 pushed")

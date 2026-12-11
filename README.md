@@ -10,6 +10,11 @@ log and dedupe history, so nothing re-alerts.
 - **PRICE-HIKE**: a big price increase
 - **PLATFORM-OPENING**: a new platform, app store or marketplace opening to outside developers
 - **RULE-DEADLINE**: a new US federal rule with a compliance deadline
+- **OPENING** (new ground): something new outside developers can build on. Keywords: "now open to
+  developers", "opens to developers", "launches API", "public beta", "developer preview", "SDK",
+  "app store", "plugin store", "marketplace launch", "developer program". A headline that also fits
+  an earlier type keeps it ("opens its app store to developers" is PLATFORM-OPENING, "shuts down its
+  SDK" is SHUTDOWN). Deathwatch entries are never OPENING.
 - **OTHER**: matched a keyword (e.g. "acquired by") but none of the above
 
 ## When it runs
@@ -23,7 +28,7 @@ any other run that hour stops straight away. Every pull request gets a dry run (
 
 | Source | What is read |
 |---|---|
-| Hacker News (Algolia API) | stories from the last 24 h matching the keyword list (24 h, not 2 h, so a story that reaches 100 points a few hours later still counts) |
+| Hacker News (Algolia API) | stories from the last 24 h matching the keyword list, OPENING keywords included (24 h, not 2 h, so a story that reaches 100 points a few hours later still counts; points are refreshed every hour) |
 | RSS | TechCrunch, The Verge, Ars Technica, Engadget (VentureBeat was dropped: it blocks automated readers) |
 | Google News RSS search | `"shutting down" app`, `"shutting down" startup`, `"opens to developers"`, `"price increase" software`, `"compliance deadline" 2027`, and one combined search: (`"winding down"` OR `"sunsetting"` OR `"will stop processing"` OR `"closing down"` OR `"discontinuing"`) with (app OR software OR startup OR platform OR service). 6 requests an hour, 8 s apart, because Google News refuses quick bursts. |
 | Federal Register API | final rules (type RULE) from the last 3 days whose title or summary mentions small business, website, software or accessibility |
@@ -37,7 +42,10 @@ never worked around.
 **Tier 1 = phone push**, only when one of these holds:
 
 1. a Hacker News story has 100+ points and is a SHUTDOWN or PLATFORM-OPENING,
-2. the same event shows up in 2+ different sources within 24 hours (not for OTHER),
+2. the same event shows up in 2+ different sources within 24 hours (not for OTHER). A Hacker News
+   post counts as one of those sources only once it has **10+ points** (`HN_CORROBORATE_POINTS`);
+   if it reaches 10 later, the rule is checked again then. Below 10 it is still logged and can
+   still be in the digest, and the other source's row gets a note saying HN was not counted,
 3. a Federal Register rule (matching the keywords above) has a compliance date,
 4. the same event was submitted to Hacker News twice (two different posts) within 24 hours
    (`HN_REPOST_RULE = True`, turned on by Bradley 2026-12-06; not for OTHER).
@@ -51,12 +59,12 @@ dragon icon so they look different from Nidhogg ones.
 
 **Daily digest:** the first run at or after 8:00 PM ET sends one push, `FÁFNIR: DAILY DIGEST`,
 with the top 5 tier 2 items logged since the previous digest (at most 24 hours back), each with
-its type, source and link. Change events (SHUTDOWN, PRICE-HIKE, PLATFORM-OPENING, RULE-DEADLINE)
-come before OTHER. Within each, Hacker News, TechCrunch, The Verge, Ars Technica and Engadget items
+its type, source and link. Change events (SHUTDOWN, PRICE-HIKE, PLATFORM-OPENING, OPENING,
+RULE-DEADLINE) come before OTHER. Within each, Hacker News, TechCrunch, The Verge, Ars Technica and Engadget items
 come first, then Federal Register and Deathwatch, then Google News; then by score. Weather,
 shop and restaurant stories are left out (and are dropped from Google News as soon as they are
 fetched), and so is any Google News item without a tech word (app, software, platform, API, SaaS,
-startup, developer, AI, cloud, subscription service, plugin, extension). A Google News link is
+startup, developer, AI, cloud, subscription service, plugin, extension, SDK). A Google News link is
 replaced by the same story's link from Hacker News or an RSS feed when the log has one, or by the
 address inside older-style Google links; newer Google links are encrypted and stay as they are. Items whose event already went out as a tier 1 push
 are skipped, and so are repeats of one event. It does not count toward the 4-a-day cap. If nothing

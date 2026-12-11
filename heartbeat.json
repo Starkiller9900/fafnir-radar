@@ -1,5 +1,5 @@
 {
- "last_radar_run": "2026-12-10T22:07:12-05:00",
+ "last_radar_run": "2026-12-10T23:07:09-05:00",
  "sources_ok": [
   "Hacker News: 4",
   "TechCrunch: 0",
@@ -10,7 +10,7 @@
   "Google News \"shutting down\" startup: 1",
   "Google News \"opens to developers\": 0",
   "Google News \"price increase\" software: 2",
-  "Google News \"compliance deadline\" 2027: 5",
+  "Google News \"compliance deadline\" 2027: 4",
   "Google News (\"winding down\" OR \"sunsetting\" OR \"will stop processing\" OR \"closing down\" OR \"discontinuing\") (app OR software OR startup OR platform OR service): 8",
   "Federal Register: 3"
  ],

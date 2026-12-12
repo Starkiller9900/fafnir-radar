@@ -133,8 +133,7 @@ TYPES = [
     ("PRICE-HIKE", re.compile(
         r"price (?:increase|hike|rise)s?|new pricing|rais(?:es|ing|ed) (?:its |their )?prices|pricing change", re.I)),
     ("PLATFORM-OPENING", re.compile(
-        # an OPENING, not every mention of an app store or marketplace (a bare "app store" falls to OPENING,
-        # a bare "marketplace" to OTHER)
+        # an OPENING, not every mention of an app store or marketplace (those fall to OTHER)
         r"open(?:s|ing|ed)? (?:up )?(?:its |their )?(?:[\w-]+ ){0,3}to (?:third[- ]party |outside |all |external )?developers"
         r"|now open to developers|opens? (?:up )?(?:its |their )?(?:app ?store|marketplace|api|platform)"
         r"|(?:launch(?:es|ed)?|introduc(?:es|ed)|unveil(?:s|ed)|debut(?:s|ed)|rolls? out|opens?) (?:a |an |its |the |new )*"
@@ -145,7 +144,11 @@ TYPES = [
     # so "opens its app store to developers" stays PLATFORM-OPENING and "shuts down its SDK" stays SHUTDOWN.
     ("OPENING", re.compile(
         r"now open to developers|opens to developers|launch(?:es|ed|ing)? (?:an? |its |their |the |new |public )*apis?\b"
-        r"|public beta|developer preview|\bSDKs?\b|app ?store|plugin store|marketplace launch|developer program", re.I)),
+        r"|public beta|developer preview|\bSDKs?\b|plugin store|marketplace launch|developer program"
+        # "app store" only next to a launch/open word (2026-12-12): "launches a new app store", "app store now
+        # available"; not "App Store Ads Are a Scam". At most two words in between.
+        r"|\b(?:launch(?:es|ed|ing)?|open(?:s|ed|ing)?|new|now available|accepting)\s+(?:[\w'-]+\s+){0,2}app ?stores?\b"
+        r"|\bapp ?stores?\s+(?:(?:is|are)\s+)?(?:now available|now open|launch(?:es|ed)?|open(?:s|ed)?|accepting)\b", re.I)),
     ("OTHER", re.compile(r"acquired by|acquires|acquisition", re.I)),
 ]
 TYPE_BASE = {"SHUTDOWN": 50, "PLATFORM-OPENING": 40, "OPENING": 40, "RULE-DEADLINE": 40, "PRICE-HIKE": 30, "OTHER": 10}

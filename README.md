@@ -12,7 +12,9 @@ log and dedupe history, so nothing re-alerts.
 - **RULE-DEADLINE**: a new US federal rule with a compliance deadline
 - **OPENING** (new ground): something new outside developers can build on. Keywords: "now open to
   developers", "opens to developers", "launches API", "public beta", "developer preview", "SDK",
-  "app store", "plugin store", "marketplace launch", "developer program". A headline that also fits
+  "plugin store", "marketplace launch", "developer program", and "app store" only next to a
+  launch/open word (launches, opens, new, now available, accepting: "launches a new app store",
+  "app store now available", not "App Store Ads Are a Scam"). A headline that also fits
   an earlier type keeps it ("opens its app store to developers" is PLATFORM-OPENING, "shuts down its
   SDK" is SHUTDOWN). Deathwatch entries are never OPENING.
 - **OTHER**: matched a keyword (e.g. "acquired by") but none of the above

@@ -1,5 +1,5 @@
 {
- "last_radar_run": "2026-12-16T22:07:10-05:00",
+ "last_radar_run": "2026-12-16T23:07:12-05:00",
  "sources_ok": [
   "Hacker News: 9",
   "TechCrunch: 0",
@@ -11,10 +11,11 @@
   "Google News \"opens to developers\": 0",
   "Google News \"price increase\" software: 2",
   "Google News \"compliance deadline\" 2027: 0",
-  "Google News (\"winding down\" OR \"sunsetting\" OR \"will stop processing\" OR \"closing down\" OR \"discontinuing\") (app OR software OR startup OR platform OR service): 11",
-  "Federal Register: 1"
+  "Google News (\"winding down\" OR \"sunsetting\" OR \"will stop processing\" OR \"closing down\" OR \"discontinuing\") (app OR software OR startup OR platform OR service): 11"
  ],
- "sources_failed": {},
+ "sources_failed": {
+  "Federal Register": "HTTP 403 from www.federalregister.gov (blocked); skipping this host for this run"
+ },
  "new_items": 0,
  "tier1_pushed": 0,
  "pushes_today": 1,

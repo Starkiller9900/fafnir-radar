@@ -1,7 +1,7 @@
 {
- "last_radar_run": "2026-12-18T19:07:25-05:00",
+ "last_radar_run": "2026-12-18T20:07:14-05:00",
  "sources_ok": [
-  "Hacker News: 7",
+  "Hacker News: 8",
   "TechCrunch: 0",
   "The Verge: 0",
   "Ars Technica: 0",
@@ -10,7 +10,7 @@
   "Google News \"shutting down\" startup: 1",
   "Google News \"opens to developers\": 1",
   "Google News \"price increase\" software: 1",
-  "Google News \"compliance deadline\" 2027: 3",
+  "Google News \"compliance deadline\" 2027: 4",
   "Google News (\"winding down\" OR \"sunsetting\" OR \"will stop processing\" OR \"closing down\" OR \"discontinuing\") (app OR software OR startup OR platform OR service): 7",
   "Federal Register: 2"
  ],
@@ -19,7 +19,7 @@
  "tier1_pushed": 0,
  "pushes_today": 0,
  "rows_archived": 0,
- "last_digest": "2026-12-17T20:07:11-05:00",
- "digest_this_run": "",
+ "last_digest": "2026-12-18T20:07:14-05:00",
+ "digest_this_run": "sent, 5 items",
  "push_topic_set": true
 }

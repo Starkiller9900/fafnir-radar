@@ -1,12 +1,12 @@
 {
- "last_radar_run": "2026-12-21T13:07:15-05:00",
+ "last_radar_run": "2026-12-21T14:07:16-05:00",
  "sources_ok": [
-  "Hacker News: 3",
+  "Hacker News: 4",
   "TechCrunch: 0",
   "The Verge: 0",
   "Ars Technica: 0",
   "Engadget: 0",
-  "Google News \"shutting down\" app: 23",
+  "Google News \"shutting down\" app: 25",
   "Google News \"shutting down\" startup: 3",
   "Google News \"opens to developers\": 0",
   "Google News \"price increase\" software: 1",
@@ -18,7 +18,7 @@
  "new_items": 4,
  "tier1_pushed": 0,
  "pushes_today": 1,
- "rows_archived": 3,
+ "rows_archived": 4,
  "last_digest": "2026-12-20T20:07:13-05:00",
  "digest_this_run": "",
  "push_topic_set": true

@@ -1,5 +1,5 @@
 {
- "last_radar_run": "2026-12-25T01:07:14-05:00",
+ "last_radar_run": "2026-12-25T02:07:24-05:00",
  "sources_ok": [
   "Hacker News: 5",
   "TechCrunch: 0",
@@ -18,7 +18,7 @@
  "new_items": 1,
  "tier1_pushed": 0,
  "pushes_today": 0,
- "rows_archived": 2,
+ "rows_archived": 1,
  "last_digest": "2026-12-24T20:07:16-05:00",
  "digest_this_run": "",
  "push_topic_set": true

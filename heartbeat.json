@@ -1,7 +1,7 @@
 {
- "last_radar_run": "2026-12-24T19:07:15-05:00",
+ "last_radar_run": "2026-12-24T20:07:16-05:00",
  "sources_ok": [
-  "Hacker News: 5",
+  "Hacker News: 4",
   "TechCrunch: 0",
   "The Verge: 0",
   "Ars Technica: 0",
@@ -15,11 +15,11 @@
   "Federal Register: 0"
  ],
  "sources_failed": {},
- "new_items": 2,
+ "new_items": 3,
  "tier1_pushed": 0,
  "pushes_today": 0,
- "rows_archived": 1,
- "last_digest": "2026-12-23T20:07:17-05:00",
- "digest_this_run": "",
+ "rows_archived": 3,
+ "last_digest": "2026-12-24T20:07:16-05:00",
+ "digest_this_run": "sent, 5 items",
  "push_topic_set": true
 }
